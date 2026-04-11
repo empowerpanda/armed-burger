@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Shield, Zap, Target, ChevronRight, Menu, X, Users, Utensils, Star, Send, Trophy, Heart, FileSearch, Database, FlaskConical, Skull, Wheat, Activity, CheckCircle2, Home, Mail } from 'lucide-react';
+import { Shield, Zap, Target, ChevronRight, Menu, X, Star, Send, Trophy, Heart, FileSearch, Database, FlaskConical, Skull, Wheat, Activity, CheckCircle2, Mail } from 'lucide-react';
 
 // === 圖片防呆機制：使用本地 SVG data URI，確保備援永不失效 ===
 const FALLBACK_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'><rect width='800' height='600' fill='%23FFE600'/><rect x='20' y='20' width='760' height='560' fill='none' stroke='%23000' stroke-width='12'/><text x='400' y='300' font-family='Impact,sans-serif' font-size='90' font-weight='900' fill='%23000' text-anchor='middle' font-style='italic'>ARMED BURGER</text><text x='400' y='380' font-family='Arial,sans-serif' font-size='32' font-weight='900' fill='%23E11' text-anchor='middle'>圖片補給中...</text></svg>";
@@ -53,7 +53,7 @@ const HomeView = ({ setCurrentView }) => (
         <p className="text-2xl md:text-3xl font-black bg-black text-white px-6 py-2 transform rotate-1 mb-12 shadow-[8px_8px_0_#0094FF]">不想做無聊漢堡，我們要味覺的暴力美學。</p>
         <div className="relative w-full max-w-2xl group flex flex-col items-center">
            <div className="absolute inset-0 bg-red-500 rounded-full blur-3xl opacity-30 animate-pulse"></div>
-           <div className="relative border-8 border-black bg-white p-4 shadow-[15px_15px_0_black] transform group-hover:-rotate-2 transition-transform mb-12 overflow-hidden aspect-video">
+           <div className="relative border-8 border-black bg-white p-4 shadow-[15px_15px_0_black] transform group-hover:-rotate-2 transition-transform mb-12 aspect-video">
               {/* 首頁大圖不需要 lazy loading */}
               <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=1200" alt="Hero Burger" onError={handleImgError} className="w-full h-full object-cover pop-filter" />
               <div className="absolute -bottom-8 -right-8 bg-[#0094FF] text-white p-6 border-4 border-black font-black text-4xl shadow-[6px_6px_0_black] rotate-6">爆炸美味!</div>
@@ -99,8 +99,8 @@ const HomeView = ({ setCurrentView }) => (
           <div className="w-full lg:w-1/2 flex justify-center">
              <div className="w-80 h-[500px] border-8 border-[#FFE600] relative flex flex-col justify-between p-4 bg-white/5 backdrop-blur-sm shadow-[20px_20px_0_#FFE600]">
                 <img src="https://images.unsplash.com/photo-1586816001966-79b736744398?auto=format&fit=crop&q=80&w=600" alt="Burger Anatomy" loading="lazy" onError={handleImgError} className="w-full h-full object-cover pop-filter opacity-80" />
-                <div className="absolute top-1/2 -left-20 bg-red-600 text-white font-black px-4 py-1 border-2 border-black -rotate-12 uppercase tracking-tighter">多汁核心</div>
-                <div className="absolute bottom-10 -right-20 bg-[#0094FF] text-white font-black px-4 py-1 border-2 border-black rotate-6 uppercase tracking-tighter">重裝底座</div>
+                <div className="absolute top-1/2 -left-4 lg:-left-20 bg-red-600 text-white font-black px-4 py-1 border-2 border-black -rotate-12 uppercase tracking-tighter">多汁核心</div>
+                <div className="absolute bottom-10 -right-4 lg:-right-20 bg-[#0094FF] text-white font-black px-4 py-1 border-2 border-black rotate-6 uppercase tracking-tighter">重裝底座</div>
              </div>
           </div>
         </div>
@@ -121,7 +121,7 @@ const MenuView = () => {
           <p className="text-3xl font-black bg-black text-white px-4 py-1 inline-block mt-4 -rotate-1 shadow-[6px_6px_0_#0094FF]">武裝清冊：選取你的味覺武器</p>
         </div>
       </header>
-      <nav className="sticky top-20 z-30 bg-white border-b-4 border-black flex justify-center space-x-4 py-4 overflow-x-auto px-4">
+      <nav className="sticky top-24 z-30 bg-white border-b-4 border-black flex justify-center space-x-4 py-4 overflow-x-auto px-4">
         {['MAIN', 'SIDES', 'FUEL'].map(tab => (
           <button key={tab} onClick={() => setMenuTab(tab)} className={`px-8 py-4 border-4 border-black font-black text-xl whitespace-nowrap transition-all ${menuTab === tab ? 'bg-[#0094FF] text-white shadow-none translate-x-1 translate-y-1' : 'bg-white text-black shadow-[4px_4px_0_black] hover:-translate-y-1'}`}>
             {tab === 'MAIN' ? '主戰裝備' : tab === 'SIDES' ? '副餐支援' : '液態燃料'}
@@ -358,6 +358,7 @@ const JoinView = () => {
 const App = () => {
   const [currentView, setCurrentView] = useState('HOME');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [newsletterStatus, setNewsletterStatus] = useState('idle'); // idle | success
 
   // 統一處理切換頁面的邏輯
   const handleViewChange = (view) => {
@@ -366,37 +367,78 @@ const App = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' }); // 切換頁面時自動平滑滑動到頂部
   };
 
+  // Footer 電子報：UI 做完整、不實際送出（agreed placeholder 行為）
+  const handleNewsletterSubmit = (e) => {
+    e.preventDefault();
+    setNewsletterStatus('success');
+    setTimeout(() => setNewsletterStatus('idle'), 3000);
+  };
+
   return (
     <div className="min-h-screen bg-white font-['Noto_Sans_TC'] overflow-x-hidden text-black">
       <div className="fixed inset-0 pointer-events-none opacity-5 z-50" style={{ backgroundImage: 'radial-gradient(#000 20%, transparent 20%)', backgroundSize: '15px 15px' }}></div>
 
-      <nav className="fixed top-0 w-full z-50 bg-white border-b-4 border-black px-6 py-4 flex justify-between items-center shadow-[0_4px_0_black]">
-        <div onClick={() => handleViewChange('HOME')} className="text-4xl font-['Bangers'] tracking-tighter hover:rotate-2 transition-transform cursor-pointer text-black relative z-50">武裝漢堡</div>
-        <div className="hidden md:flex space-x-8 font-black text-lg">
-          <NavBtn onClick={() => handleViewChange('HOME')} label="基地首頁" icon={<Home size={18}/>} active={currentView === 'HOME'} />
-          <NavBtn onClick={() => handleViewChange('MENU')} label="武裝清冊" icon={<Utensils size={18}/>} active={currentView === 'MENU'} />
-          <NavBtn onClick={() => handleViewChange('SOURCES')} label="機密檔案" icon={<FileSearch size={18}/>} active={currentView === 'SOURCES'} />
-          <NavBtn onClick={() => handleViewChange('JOIN')} label="加入反抗軍" icon={<Users size={18}/>} active={currentView === 'JOIN'} />
+      <div className="fixed top-0 w-full z-50">
+        {/* 頂部促銷條 Announcement Bar */}
+        <div className="w-full h-8 bg-black text-[#FFE600] flex items-center justify-center px-4 overflow-hidden border-b border-[#FFE600]/30">
+          <p className="text-[10px] md:text-xs font-black uppercase tracking-[0.2em] text-center whitespace-nowrap">
+            ⚡ 限時新品 · 熔岩花生核彈重裝上架 · 立即補給體驗 ⚡
+          </p>
         </div>
-        <button
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          aria-label={isMobileMenuOpen ? '關閉選單' : '開啟選單'}
-          aria-expanded={isMobileMenuOpen}
-          aria-controls="mobile-menu"
-          className="md:hidden border-4 border-black p-1 text-black bg-white shadow-[4px_4px_0_black] active:shadow-none active:translate-x-1 active:translate-y-1 transition-all relative z-50"
-        >
-          {isMobileMenuOpen ? <X size={32} /> : <Menu size={32} />}
-        </button>
-      </nav>
+        {/* 主導覽列 */}
+        <nav className="w-full h-16 bg-white border-b-4 border-black px-6 flex justify-between items-center shadow-[0_4px_0_black]">
+          <div
+            onClick={() => handleViewChange('HOME')}
+            className="font-['Anton'] text-3xl md:text-4xl lg:text-5xl leading-none tracking-wide text-black hover:rotate-2 transition-transform cursor-pointer uppercase relative z-50"
+          >
+            ARMED BURGER
+          </div>
+          <div className="hidden md:flex items-center gap-4 lg:gap-7 font-black text-base lg:text-lg">
+            <NavBtn onClick={() => handleViewChange('HOME')} label="基地首頁" icon={<IconBase size={20}/>} active={currentView === 'HOME'} />
+            <NavBtn onClick={() => handleViewChange('MENU')} label="武裝清冊" icon={<IconArsenal size={20}/>} active={currentView === 'MENU'} />
+            <NavBtn onClick={() => handleViewChange('SOURCES')} label="機密檔案" icon={<IconDossier size={20}/>} active={currentView === 'SOURCES'} />
+            <NavBtn onClick={() => handleViewChange('JOIN')} label="加入反抗軍" icon={<IconRebel size={20}/>} active={currentView === 'JOIN'} />
+            <a
+              href="#footer"
+              className="bg-red-600 text-white font-black px-3 lg:px-4 py-1.5 lg:py-2 border-4 border-black shadow-[4px_4px_0_black] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all uppercase text-xs lg:text-sm tracking-wider flex items-center gap-1.5 lg:gap-2"
+            >
+              <Zap size={14} fill="currentColor" /> 立即補給
+            </a>
+          </div>
+          <button
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label={isMobileMenuOpen ? '關閉選單' : '開啟選單'}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-menu"
+            className="md:hidden border-4 border-black p-1 text-black bg-white shadow-[4px_4px_0_black] active:shadow-none active:translate-x-1 active:translate-y-1 transition-all relative z-50"
+          >
+            {isMobileMenuOpen ? <X size={32} /> : <Menu size={32} />}
+          </button>
+        </nav>
+      </div>
 
       {/* 手機版全螢幕選單 */}
       <div id="mobile-menu" className={`fixed inset-0 z-40 bg-[#FFE600] transition-transform duration-300 md:hidden flex flex-col items-center justify-center px-6 ${isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
          <div className="absolute inset-0 opacity-10 bg-halftone pointer-events-none"></div>
-         <div className="flex flex-col gap-6 w-full max-w-sm relative z-10">
-            <MobileNavBtn onClick={() => handleViewChange('HOME')} label="基地首頁" icon={<Home size={28}/>} active={currentView === 'HOME'} />
-            <MobileNavBtn onClick={() => handleViewChange('MENU')} label="武裝清冊" icon={<Utensils size={28}/>} active={currentView === 'MENU'} />
-            <MobileNavBtn onClick={() => handleViewChange('SOURCES')} label="機密檔案" icon={<FileSearch size={28}/>} active={currentView === 'SOURCES'} />
-            <MobileNavBtn onClick={() => handleViewChange('JOIN')} label="加入反抗軍" icon={<Users size={28}/>} active={currentView === 'JOIN'} />
+         <div className="flex flex-col gap-5 w-full max-w-sm relative z-10">
+            <MobileNavBtn onClick={() => handleViewChange('HOME')} label="基地首頁" icon={<IconBase size={32}/>} active={currentView === 'HOME'} />
+            <MobileNavBtn onClick={() => handleViewChange('MENU')} label="武裝清冊" icon={<IconArsenal size={32}/>} active={currentView === 'MENU'} />
+            <MobileNavBtn onClick={() => handleViewChange('SOURCES')} label="機密檔案" icon={<IconDossier size={32}/>} active={currentView === 'SOURCES'} />
+            <MobileNavBtn onClick={() => handleViewChange('JOIN')} label="加入反抗軍" icon={<IconRebel size={32}/>} active={currentView === 'JOIN'} />
+            <a
+              href="#footer"
+              onClick={(e) => {
+                e.preventDefault();
+                setIsMobileMenuOpen(false);
+                // 等手機 menu 滑出動畫結束後再捲到 footer，避免視覺混亂
+                setTimeout(() => {
+                  document.getElementById('footer')?.scrollIntoView({ behavior: 'smooth' });
+                }, 350);
+              }}
+              className="mt-2 flex items-center justify-center gap-4 w-full py-6 border-4 border-black text-2xl font-black bg-red-600 text-white shadow-[8px_8px_0_black] hover:shadow-none hover:translate-x-2 hover:translate-y-2 transition-all uppercase tracking-wider"
+            >
+              <Zap size={28} fill="currentColor" /> 立即補給
+            </a>
          </div>
       </div>
 
@@ -406,31 +448,118 @@ const App = () => {
       {currentView === 'SOURCES' && <SourcesView />}
       {currentView === 'JOIN' && <JoinView />}
 
-      <footer className="bg-black text-white pt-24 pb-12 border-t-8 border-black">
-        <div className="max-w-7xl mx-auto px-6 text-center">
-          <h2 className="text-8xl md:text-[10rem] font-black leading-none text-[#FFE600] mb-8 italic uppercase tracking-tighter">HUNGRY YET?</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20 text-left text-sm uppercase font-black">
-            <div className="border-4 border-white p-6 hover:bg-white hover:text-black transition-colors cursor-pointer text-white">基地：台北市信義區味覺街道 101 號</div>
-            <div className="border-4 border-white p-6 hover:bg-white hover:text-black transition-colors cursor-pointer text-white">偵查時段：11:00 - 23:00</div>
-            <div className="border-4 border-white p-6 hover:bg-white hover:text-black transition-colors cursor-pointer text-white">通訊頻率：02-8888-7777</div>
+      <footer id="footer" className="bg-black text-white pt-24 pb-12 border-t-8 border-black relative overflow-hidden">
+        <div className="absolute inset-0 opacity-10 bg-halftone pointer-events-none"></div>
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
+          {/* 主標 */}
+          <h2 className="text-7xl md:text-[10rem] font-black leading-none text-[#FFE600] mb-16 italic uppercase tracking-tighter text-center comic-text-shadow-red">HUNGRY YET?</h2>
+
+          {/* 四欄網格 */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+            {/* Col 1: 品牌區 */}
+            <div>
+              <div className="mb-5">
+                <div className="font-['Anton'] text-5xl md:text-6xl tracking-wide text-[#FFE600] uppercase leading-[0.95]">
+                  ARMED<br />BURGER
+                </div>
+              </div>
+              <p className="text-sm font-bold text-white/70 mb-5 leading-relaxed">拒絕軟爛。我們販售味覺的暴力美學，絕不向平庸妥協。</p>
+              <div className="flex gap-3">
+                <SocialInstagram />
+                <SocialFacebook />
+              </div>
+            </div>
+
+            {/* Col 2: 快速導覽 */}
+            <div>
+              <FooterColTitle>快速導覽 / NAV</FooterColTitle>
+              <ul className="space-y-4">
+                <li><FooterNavLink onClick={() => handleViewChange('HOME')}>基地首頁</FooterNavLink></li>
+                <li><FooterNavLink onClick={() => handleViewChange('MENU')}>武裝清冊</FooterNavLink></li>
+                <li><FooterNavLink onClick={() => handleViewChange('SOURCES')}>機密檔案</FooterNavLink></li>
+                <li><FooterNavLink onClick={() => handleViewChange('JOIN')}>加入反抗軍</FooterNavLink></li>
+              </ul>
+            </div>
+
+            {/* Col 3: 戰情資訊 + 假地圖 */}
+            <div>
+              <FooterColTitle>戰情簡報 / INTEL</FooterColTitle>
+              <ul className="space-y-4 text-sm font-bold text-white/80 mb-5">
+                <li>
+                  <div className="text-[#FFE600] font-black text-xs uppercase tracking-wider mb-1">▸ 基地座標</div>
+                  <div>台北市信義區信義路五段 7 號</div>
+                </li>
+                <li>
+                  <div className="text-[#FFE600] font-black text-xs uppercase tracking-wider mb-1">▸ 偵查時段</div>
+                  <div>11:00 – 23:00</div>
+                </li>
+                <li>
+                  <div className="text-[#FFE600] font-black text-xs uppercase tracking-wider mb-1">▸ 通訊頻率</div>
+                  <div>02-8888-7777</div>
+                </li>
+              </ul>
+              {/* 真實 Google Maps 嵌入（不需 API key 的 classic embed） */}
+              <div className="relative aspect-video border-4 border-[#FFE600] overflow-hidden shadow-[4px_4px_0_#FFE600]">
+                <iframe
+                  src={`https://maps.google.com/maps?q=${encodeURIComponent('台北市信義區信義路五段7號')}&z=16&output=embed`}
+                  className="w-full h-full border-0 grayscale-[30%] contrast-[1.1]"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  title="武裝漢堡基地座標地圖"
+                  allowFullScreen
+                />
+              </div>
+            </div>
+
+            {/* Col 4: 電子報訂閱 */}
+            <div>
+              <FooterColTitle>情報網 / INTEL NET</FooterColTitle>
+              <p className="text-sm font-bold text-white/70 mb-5 leading-relaxed">搶先接收機密補給行動、新品解禁與快閃情報。</p>
+              {newsletterStatus === 'success' ? (
+                <div className="bg-[#FFE600] text-black border-4 border-white p-4 font-black text-center text-sm animate-pulse flex items-center justify-center gap-2">
+                  <CheckCircle2 size={20} /> 已接入情報網！
+                </div>
+              ) : (
+                <form onSubmit={handleNewsletterSubmit} className="space-y-3">
+                  <input
+                    type="email"
+                    required
+                    placeholder="rebel@email.com"
+                    aria-label="電子郵件"
+                    className="w-full border-4 border-white bg-black text-white p-3 font-bold text-sm focus:bg-[#FFE600] focus:text-black focus:border-[#FFE600] outline-none shadow-[4px_4px_0_#FFE600] placeholder:text-white/40 transition-colors"
+                  />
+                  <button
+                    type="submit"
+                    className="w-full bg-[#FFE600] text-black font-black py-3 border-4 border-white shadow-[4px_4px_0_white] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all uppercase text-sm tracking-wider flex items-center justify-center gap-2"
+                  >
+                    <Send size={16} /> 接入情報網
+                  </button>
+                </form>
+              )}
+            </div>
           </div>
-          <div className="border-t border-white/20 pt-12 flex flex-col md:flex-row justify-between items-center opacity-50 font-black text-[10px] uppercase text-white gap-4">
-             <span>&copy; 2026 武裝漢堡 ARMED BURGER</span>
-             <span>POWERED BY 熊貓原點有限公司</span>
-             <span>NO SALADS ALLOWED</span>
+
+          {/* 版權/法律列 */}
+          <div className="mt-4 border-t-4 border-white/20 pt-10 flex flex-col md:flex-row justify-between items-center gap-4 font-black text-[10px] uppercase text-white/50">
+            <span>&copy; 2026 武裝漢堡 ARMED BURGER · NO SALADS ALLOWED</span>
+            <div className="flex gap-4 items-center">
+              <a href="#" className="hover:text-[#FFE600] transition-colors">隱私權政策</a>
+              <span className="text-white/20">|</span>
+              <a href="#" className="hover:text-[#FFE600] transition-colors">服務條款</a>
+              <span className="text-white/20">|</span>
+              <a href="#" className="hover:text-[#FFE600] transition-colors">法律聲明</a>
+            </div>
+            <span>POWERED BY 熊貓原點有限公司</span>
           </div>
         </div>
       </footer>
 
       {/* 全域基礎樣式 */}
       <style dangerouslySetInnerHTML={{ __html: `
-        @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Noto+Sans+TC:wght@700;900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Noto+Sans+TC:wght@700;900&display=swap');
+        html { scroll-behavior: smooth; }
         .animate-marquee { animation: marquee 20s linear infinite; }
         @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-        body { cursor: crosshair; }
-        /* 表單元素恢復正常游標，避免影響填表體驗 */
-        input, textarea, select, button, a { cursor: auto; }
-        button, a, [role="button"] { cursor: pointer; }
         ::-webkit-scrollbar { width: 12px; }
         ::-webkit-scrollbar-track { background: white; border-left: 4px solid black; }
         ::-webkit-scrollbar-thumb { background: #FFE600; border: 4px solid black; }
@@ -439,19 +568,24 @@ const App = () => {
             filter: contrast(1.1) saturate(1.4) brightness(1.05);
         }
 
-        /* === 視覺優化：將單層陰影改為連續立體陰影，並加上描邊 === */
+        /* === 視覺優化：美式漫畫風格，加厚筆畫描邊與立體陰影 === */
+        /* paint-order: stroke fill 讓填色蓋在描邊上，避免中文字筆畫內部被 -webkit-text-stroke 吃掉 */
         .comic-text-shadow {
            color: white;
-           -webkit-text-stroke: 3px black;
-           text-shadow: 1px 1px 0 #000, 2px 2px 0 #000, 3px 3px 0 #000, 4px 4px 0 #000, 5px 5px 0 #000, 6px 6px 0 #000, 7px 7px 0 #000, 8px 8px 0 #000;
+           paint-order: stroke fill;
+           -webkit-text-stroke: 6px black;
+           text-shadow: 4px 4px 0 #000, 5px 5px 0 #000, 6px 6px 0 #000, 7px 7px 0 #000, 8px 8px 0 #000, 9px 9px 0 #000, 10px 10px 0 #000, 11px 11px 0 #000, 12px 12px 0 #000;
         }
         .comic-text-shadow-red {
-           text-shadow: 1px 1px 0 #FF0000, 2px 2px 0 #FF0000, 3px 3px 0 #FF0000, 4px 4px 0 #FF0000, 5px 5px 0 #FF0000, 6px 6px 0 #FF0000, 7px 7px 0 #FF0000, 8px 8px 0 #FF0000;
+           paint-order: stroke fill;
+           -webkit-text-stroke: 6px #FF0000;
+           text-shadow: 4px 4px 0 #FF0000, 5px 5px 0 #FF0000, 6px 6px 0 #FF0000, 7px 7px 0 #FF0000, 8px 8px 0 #FF0000, 9px 9px 0 #FF0000, 10px 10px 0 #FF0000, 11px 11px 0 #FF0000, 12px 12px 0 #FF0000;
         }
         .comic-text-shadow-blue {
            color: white;
-           -webkit-text-stroke: 3px black;
-           text-shadow: 1px 1px 0 #000, 2px 2px 0 #000, 3px 3px 0 #000, 4px 4px 0 #000, 5px 5px 0 #000, 6px 6px 0 #000;
+           paint-order: stroke fill;
+           -webkit-text-stroke: 6px black;
+           text-shadow: 4px 4px 0 #000, 5px 5px 0 #000, 6px 6px 0 #000, 7px 7px 0 #000, 8px 8px 0 #000, 9px 9px 0 #000, 10px 10px 0 #000;
         }
       `}} />
     </div>
@@ -462,7 +596,18 @@ const App = () => {
 // 4. 輔助共用 UI 組件
 // ==========================================
 const NavBtn = ({ label, icon, onClick, active }) => (
-  <button onClick={onClick} className={`flex items-center gap-2 transition-all font-black text-black ${active ? 'text-[#0094FF] underline decoration-4 underline-offset-8' : 'hover:text-[#0094FF]'}`}>{icon}{label}</button>
+  <button
+    onClick={onClick}
+    className={`relative flex items-center gap-2 py-1 transition-all font-black ${
+      active
+        ? 'text-[#0094FF] lg:underline lg:decoration-4 lg:underline-offset-8'
+        : 'text-black hover:text-[#0094FF]'
+    }`}
+  >
+    {icon}
+    <span className="hidden lg:inline">{label}</span>
+    {active && <span className="lg:hidden absolute -bottom-1 left-0 right-0 h-1 bg-[#0094FF]"></span>}
+  </button>
 );
 
 // 手機版專用的大型選單按鈕
@@ -552,6 +697,122 @@ const SpecItem = ({ label, detail }) => (
     <div className="flex items-center gap-4 mb-2"><div className="h-6 w-6 bg-[#FFE600] border-2 border-white rotate-45 group-hover:rotate-90 transition-transform"></div><span className="text-2xl font-black text-[#FFE600] tracking-widest italic uppercase">{label}</span></div>
     <p className="text-lg font-bold text-gray-400 pl-10 border-l-2 border-white/20 group-hover:border-[#FFE600] transition-colors leading-snug">{detail}</p>
   </div>
+);
+
+// ==========================================
+// 5. 客製 SVG 徽章：和全站「粗邊 + 硬陰影 + 黃紅藍」語言一致
+// ==========================================
+const NavIcon = ({ size = 20, children }) => (
+  <svg
+    viewBox="0 0 24 24"
+    width={size}
+    height={size}
+    fill="none"
+    stroke="#000"
+    strokeWidth="2.5"
+    strokeLinejoin="round"
+    strokeLinecap="round"
+    className="shrink-0"
+  >
+    {children}
+  </svg>
+);
+
+// 基地首頁 — 雷達掃描圈
+const IconBase = ({ size }) => (
+  <NavIcon size={size}>
+    <circle cx="12" cy="12" r="10" fill="#0094FF" />
+    <circle cx="12" cy="12" r="6" fill="none" />
+    <circle cx="12" cy="12" r="2" fill="#FFE600" stroke="none" />
+    <line x1="12" y1="12" x2="19" y2="5" />
+  </NavIcon>
+);
+
+// 武裝清冊 — 漢堡（上層麵包 + 肉排 + 下層麵包）
+const IconArsenal = ({ size }) => (
+  <NavIcon size={size}>
+    {/* 上層麵包（半圓頂） */}
+    <path d="M3 11 Q3 3.5 12 3.5 Q21 3.5 21 11 Z" fill="#FFE600" />
+    {/* 芝麻 */}
+    <line x1="8" y1="7.5" x2="9.5" y2="7.5" strokeWidth="1.8" />
+    <line x1="14.5" y1="7.5" x2="16" y2="7.5" strokeWidth="1.8" />
+    {/* 肉排 */}
+    <rect x="3" y="11" width="18" height="5" fill="#FF0000" />
+    {/* 下層麵包 */}
+    <path d="M3 16 L21 16 Q21 20 17 20 L7 20 Q3 20 3 16 Z" fill="#FFE600" />
+  </NavIcon>
+);
+
+// 機密檔案 — 資料夾 + 紅色印章
+const IconDossier = ({ size }) => (
+  <NavIcon size={size}>
+    <path d="M3 7 L10 7 L12 5 L21 5 L21 20 L3 20 Z" fill="#FFE600" />
+    <circle cx="16" cy="13" r="3.5" fill="#FF0000" />
+    <line x1="14.2" y1="11.2" x2="17.8" y2="14.8" />
+    <line x1="17.8" y1="11.2" x2="14.2" y2="14.8" />
+  </NavIcon>
+);
+
+// 加入反抗軍 — 五角星臂章
+const IconRebel = ({ size }) => (
+  <NavIcon size={size}>
+    <path d="M12 3 L14.3 9 L20.6 9.3 L15.6 13.5 L17.4 19.6 L12 16 L6.6 19.6 L8.4 13.5 L3.4 9.3 L9.7 9 Z" fill="#FFE600" />
+  </NavIcon>
+);
+
+// ==========================================
+// 6. Footer 輔助元件
+// ==========================================
+
+// 社群徽章底座：純 icon 無周圍方框，只有 hover 微互動
+const SocialButton = ({ href, aria, children }) => (
+  <a
+    href={href}
+    aria-label={aria}
+    target="_blank"
+    rel="noreferrer noopener"
+    className="block w-12 h-12 hover:-translate-y-1 hover:rotate-3 transition-transform"
+  >
+    {children}
+  </a>
+);
+
+// Instagram：黃底圓角方塊 + 紅色鏡頭 + 小閃光點
+const SocialInstagram = () => (
+  <SocialButton href="#" aria="Instagram">
+    <svg viewBox="0 0 24 24" className="w-full h-full block">
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5" stroke="#000" strokeWidth="2.5" fill="#FFE600" strokeLinejoin="round" />
+      <circle cx="12" cy="12" r="4.5" stroke="#000" strokeWidth="2.5" fill="#FF0000" />
+      <circle cx="17" cy="7" r="1.3" fill="#000" />
+    </svg>
+  </SocialButton>
+);
+
+// Facebook：藍底圓角方塊 + 白色 f（用 Bangers 字型呼應全站）
+const SocialFacebook = () => (
+  <SocialButton href="#" aria="Facebook">
+    <svg viewBox="0 0 24 24" className="w-full h-full block">
+      <rect x="2.5" y="2.5" width="19" height="19" rx="3" stroke="#000" strokeWidth="2.5" fill="#0094FF" strokeLinejoin="round" />
+      <text x="13.5" y="19.5" textAnchor="middle" fontFamily="Bangers, sans-serif" fontSize="22" fontWeight="900" fill="#fff">f</text>
+    </svg>
+  </SocialButton>
+);
+
+// Footer 欄標題
+const FooterColTitle = ({ children }) => (
+  <h4 className="inline-block bg-[#FFE600] text-black font-black text-sm px-3 py-1 border-2 border-white mb-5 uppercase tracking-wider shadow-[3px_3px_0_white]">
+    {children}
+  </h4>
+);
+
+// Footer 快速導覽項目
+const FooterNavLink = ({ onClick, children }) => (
+  <button
+    onClick={onClick}
+    className="font-black text-sm uppercase text-white hover:text-[#FFE600] hover:translate-x-1 inline-block transition-all tracking-wider"
+  >
+    ▸ {children}
+  </button>
 );
 
 export default App;
